@@ -75,7 +75,7 @@ This seems kind of burdening, especially since you will be handling with a lot o
         }
     end
 
-Much easier, aye? Alright, so _x('//img/@src')_ returns an **Array** with every image on a page. But what if I want only the first 2 images? Then you can pass an extra parameter:
+Much easier, aye? Alright, so `x('//img/@src')` returns an **Array** with every image on a page. But what if I want only the first 2 images? Then you can pass a **Range** parameter:
 
     class MyParser < PeterParser::Parser
         @extractor = {
@@ -83,7 +83,7 @@ Much easier, aye? Alright, so _x('//img/@src')_ returns an **Array** with every 
         }
     end
 
-This will return the corresponding slice of that same **Array**. The same works for usual access of an index of an **Array**:
+This will return the corresponding slice of that same **Array**. The same works for usual access over an index of an **Array**:
 
     class MyParser < PeterParser::Parser
         @extractor = {
@@ -109,7 +109,7 @@ But that's not all, let's say that, instead of transforming the whole array, you
         }
     end
 
-It's not very difficult, but it's something you ought to be doing lots and lots of times. There's a shortcut to it, which is: instead of appending a block to the **XPathSelector**, you call a _.iter_ function (named after _iterate_) over it and append a block **after** that:
+It's not very difficult, but it's something you ought to be doing lots and lots of times. There's a shortcut to it, which is: instead of appending a block to the **XPathSelector**, you call a `.iter` function (named after _iterate_) over it and append a block **after** that:
 
     class MyParser < PeterParser::Parser
         @extractor = {
@@ -117,7 +117,7 @@ It's not very difficult, but it's something you ought to be doing lots and lots 
         }
     end
 
-Very clean, very intuitive. This will work for any returning object that responds to _.map_. You can even call the iteration after a regular block. Let's, for example, reverse the **Array** before uppercasing the **Strings**:
+Very clean, very intuitive. This will work for any returning object that responds to `.map`. You can even call the iteration after a regular block. Let's, for example, reverse the **Array** before uppercasing the **Strings**:
 
     class MyParser < PeterParser::Parser
         @extractor = {
@@ -125,7 +125,7 @@ Very clean, very intuitive. This will work for any returning object that respond
         }
     end
 
-The problem this iterating function brings is that we have somehow killed the possibility of actually working on the array as a whole **after** the iteration happens. Fear not, for there's also a similiar way of appending 'regular' blocks to the processing chain, through the _.pproc_ function (named after _postprocess_) appended by a block:
+The problem this iterating function brings is that we have somehow killed the possibility of actually working on the array as a whole **after** the iteration happens. Fear not, for there's also a similiar way of appending 'regular' blocks to the processing chain, through the `.pproc` function (named after _postprocess_) appended by a block:
 
     class MyParser < PeterParser::Parser
         @extractor = {
@@ -133,7 +133,7 @@ The problem this iterating function brings is that we have somehow killed the po
         }
     end
 
-This _.pproc_ function works the same way that appended blocks:
+The `.pproc` function works the same way that appended blocks:
 
     class MyParser < PeterParser::Parser
         @extractor = {
@@ -142,3 +142,5 @@ This _.pproc_ function works the same way that appended blocks:
             'images' => x('//img/@src'){|ar| ar.join(' ')},
         }
     end
+
+You can chain `.pproc` and `.iter` as much as you like, just keep in mind that sometimes the **Object** that comes out of each processing node may be different to its bones from the one entering it.
