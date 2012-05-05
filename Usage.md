@@ -132,3 +132,13 @@ The problem this iterating function brings is that we have somehow killed the po
             'images' => x('//img/@src').iter{|str| str.upcase}.pproc{|ar| ar.join(' ')},
         }
     end
+
+This _.pproc_ function works the same way that appended blocks:
+
+    class MyParser < PeterParser::Parser
+        @extractor = {
+            'images' => x('//img/@src').pproc{|ar| ar.join(' ')},
+            # The above is the same as:
+            'images' => x('//img/@src'){|ar| ar.join(' ')},
+        }
+    end
