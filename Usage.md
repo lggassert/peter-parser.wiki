@@ -28,8 +28,7 @@ So, you now have your Parser (yuppie!) and you can now run it. You do that by, w
 
 Yep, it's that easy. Did you tried it? You did? It raised an error? What?
 
-    /path/to/peter-parser/peter-parser/parser.rb:a_line_number:in `prepare':
-            Could not find an URL to parse on {} (PeterParser::NoURLOnJob)
+    /path/to/peter-parser/peter-parser/parser.rb:a_line_number:in `prepare': Could not find an URL to parse on {} (PeterParser::NoURLOnJob)
 
 Of course! In your urge to run our parser we forgot to tell it what will it be parsing! This can be done by passing a _job description_ (which is just a Hash, really) to it. By default, the only thing being passed through this Hash is the target URL, but there are some ways to pass further information. This will not be explained here, but on more advanced documents. So, this will work:
 
@@ -68,7 +67,7 @@ Let's say you want to get the _source_ for every image in a page. If you know XP
         }
     end
 
-This seems kind of burdening, specially since you will be handling with a lot of XPaths. So, there's another way, a easier way to do it. Are you ready? Here:
+This seems kind of burdening, especially since you will be handling with a lot of XPaths. So, there's another way, a easier way to do it. Are you ready? Here:
 
     class MyParser < PeterParser::Parser
         @extractor = {
@@ -92,4 +91,44 @@ This will return the corresponding slice of that same **Array**. The same works 
         }
     end
 
-BE CAREFUL! The above will return one **element**, not an slice of the array. In this case, it will probably be a **String** or _nil_ if there's less than 2 images on that page.
+BE CAREFUL! The above will return one **element**, not a slice of the array. In this case, it will probably be a **String** or _nil_ if there's less than 2 images on that page.
+
+So, fine! We have acquired info from that page! Yay! But it does not fit everything you want, right? Let's say that, for any reason in this world, you want those _sources_ to be all joined into a giant **String**, separated by spaces. Remember I talked about that processing queue? That's when it takes place: we can almost always pass blocks (almost as in "every time the Ruby syntax allows") to our _components_ so that they get processed after the _components_ themselves are resolved. So, to transform our **Array** into that big **String** is really easy:
+
+    class MyParser < PeterParser::Parser
+        @extractor = {
+            'images' => x('//img/@src'){|ar| ar.join(' ')},
+        }
+    end
+
+But that's not all, let's say that, instead of transforming the whole array, you wanted to make a _map_ over it, applying some kind of transformation to every one of its elements. Using the notation above, to uppercase every String on that array, we could do as follows:
+
+    class MyParser < PeterParser::Parser
+        @extractor = {
+            'images' => x('//img/@src'){|ar| ar.map{|str| str.up}},
+        }
+    end
+
+It's not very difficult, but it's something you ought to be doing lots and lots of times. There's a shortcut to it, which is: instead of appending a block to the **XPathSelector**, you call a _.iter_ function (named after _iterate_) over it and append a block **after** that:
+
+    class MyParser < PeterParser::Parser
+        @extractor = {
+            'images' => x('//img/@src').iter{|str| str.upcase},
+        }
+    end
+
+Very clean, very intuitive. This will work for any returning object that responds to _.map_. You can even call the iteration after a regular block. Let's, for example, reverse the **Array** before uppercasing the **Strings**:
+
+    class MyParser < PeterParser::Parser
+        @extractor = {
+            'images' => x('//img/@src'){|ar| ar.reverse}.iter{|str| str.upcase},
+        }
+    end
+
+The problem this iterating function brings is that we have somehow killed the possibility of actually working on the array as a whole **after** the iteration happens. Fear not, for there's also a similiar way of appending 'regular' blocks to the processing chain, through the _.pproc_ function (named after _postprocess_) appended by a block:
+
+    class MyParser < PeterParser::Parser
+        @extractor = {
+            'images' => x('//img/@src').iter{|str| str.upcase}.pproc{|ar| ar.join(' ')},
+        }
+    end
