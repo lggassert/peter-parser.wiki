@@ -28,7 +28,8 @@ So, you now have your Parser (yuppie!) and you can now run it. You do that by, w
 
 Yep, it's that easy. Did you tried it? You did? It raised an error? What?
 
-    /path/to/peter-parser/peter-parser/parser.rb:a_line_number:in `prepare': Could not find an URL to parse on {} (PeterParser::NoURLOnJob)
+    /path/to/peter-parser/peter-parser/parser.rb:a_line_number:in `prepare':
+            Could not find an URL to parse on {} (PeterParser::NoURLOnJob)
 
 Of course! In your urge to run our parser we forgot to tell it what will it be parsing! This can be done by passing a _job description_ (which is just a Hash, really) to it. By default, the only thing being passed through this Hash is the target URL, but there are some ways to pass further information. This will not be explained here, but on more advanced documents. So, this will work:
 
