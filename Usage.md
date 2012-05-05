@@ -37,4 +37,59 @@ Of course! In your urge to run our parser we forgot to tell it what will it be p
 
 No errors this time, huh? What you say? It's returning _nil_?
 
-Oh, well! Not only did we forget to tell our parser what is it going to parse, but also HOW it's going to do it.
+Oh, well! Not only did we forget to tell our parser what is it going to parse, but also HOW it's going to do it. Thanks to PeterParser, it's really, really, really easy to do that. All you have to do is define an _extractor_ on your class. Try this:
+
+    class MyParser < PeterParser::Parser
+        @extractor = "Hello World!"
+    end
+
+You can actually put anything on that extractor. Really, any kind of **Object**. The problem: most **Objects** will just be returned as-is. In order to do any meaningfull processing, you have to plug there what I'll be calling _components_.
+
+So what's a _component_? It's any object that's prepared to be processed by PeterParser. You see, Ruby interprets the _extractor_ at class-level and the parsing is done at instance-level (mostly, so that I can make sure that you can _run_ the same parser twice and get the same result - given, of course, the page does not change). So, every processing done over this _extractor_ is lazy: Ruby interprets the _extractor_ and just keeps in a queue everything that has to be done. Later, when the parsing really happens, this queue is consumed and it returns the result of the processing chain.
+
+Back to _components_: along with a few nice out-of-the-box _components_, I've made sure that some Ruby native **Objects** (like **Array** and **Hash**) are _components_ too. This was done through some tweaking into those **Objects** (and the **Kernel** itself). I know it's not the best thing to do, but it's what they say: _"You can't make a lemonade without breaking a few eggs"_.
+
+So, let's say I want to plug a **Hash** in my _extractor_:
+
+    class MyParser < PeterParser::Parser
+        @extractor = {
+            'phrase' => 'Hello World!',
+            'a_number' => 2,
+        }
+    end
+
+We're still handling with things that are immutable: all values inside this **Hash** will be the same regardless of the page being parsed. In order to actually acquire information from pages (the actual parsing), enter an awesome thing called XPath (you can learn about it [here](http://www.w3schools.com/xpath/default.asp)) and the _component_ that handles them: **XPathSelector** (actually, **PeterParser::Components::XPathSelector**).
+
+Let's say you want to get the _source_ for every image in a page. If you know XPath enough, you know that the XPath that brings you this is _'//img/@src'_. So, let's say I want to store these _sources_ in an _'images'_ field on a Hash. The appropriate code would be:
+
+    class MyParser < PeterParser::Parser
+        @extractor = {
+            'images' => PeterParser::Components::XPathSelector.new('//img/@src'),
+        }
+    end
+
+This seems kind of burdening, specially since you will be handling with a lot of XPaths. So, there's another way, a easier way to do it. Are you ready? Here:
+
+    class MyParser < PeterParser::Parser
+        @extractor = {
+            'images' => x('//img/@src'),
+        }
+    end
+
+Much easier, aye? Alright, so _x('//img/@src')_ returns an **Array** with every image on a page. But what if I want only the first 2 images? Then you can pass an extra parameter:
+
+    class MyParser < PeterParser::Parser
+        @extractor = {
+            'images' => x('//img/@src', 0..1),
+        }
+    end
+
+This will return the corresponding slice of that same **Array**. The same works for usual access of an index of an **Array**:
+
+    class MyParser < PeterParser::Parser
+        @extractor = {
+            'images' => x('//img/@src', 1),
+        }
+    end
+
+BE CAREFUL! The above will return one **element**, not an slice of the array. In this case, it will probably be a **String** or _nil_ if there's less than 2 images on that page.
