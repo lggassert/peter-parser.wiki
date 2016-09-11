@@ -26,7 +26,7 @@ So, you now have your Parser (yuppie!) and you can now run it. You do that by, w
 
     MyParser.run()
 
-Yep, it's that easy. Did you tried it? You did? It raised an error? What?
+Yep, it's that easy. Did you try it? You did? It raised an error? What?
 
     /path/to/peter-parser/peter-parser/parser.rb:a_line_number:in `prepare': Could not find an URL to parse on {} (PeterParser::NoURLOnJob)
 
